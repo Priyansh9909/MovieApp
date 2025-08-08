@@ -1,0 +1,45 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-6
+      .card
+        .card-header.text-center
+          h3.mb-0
+            i.fas.fa-sign-in-alt.me-2
+            | Login
+        
+        .card-body
+          if errors && errors.length > 0
+            .alert.alert-danger
+              ul.mb-0
+                each error in errors
+                  li= error.msg
+
+          form(action='/auth/login', method='POST')
+            .mb-3
+              label.form-label(for='email') Email Address
+              input.form-control(
+                type='email', 
+                id='email', 
+                name='email', 
+                value=formData ? formData.email : '',
+                required
+              )
+            
+            .mb-3
+              label.form-label(for='password') Password
+              input.form-control(
+                type='password', 
+                id='password', 
+                name='password', 
+                required
+              )
+            
+            button.btn.btn-primary.w-100.mb-3(type='submit')
+              i.fas.fa-sign-in-alt.me-2
+              | Login
+            
+            .text-center
+              p.mb-0 Don't have an account?
+              a(href='/auth/register') Register here

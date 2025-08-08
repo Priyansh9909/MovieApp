@@ -1,0 +1,91 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8
+      .card
+        .card-header
+          h3.mb-0
+            i.fas.fa-edit.me-2
+            | Edit Movie: #{movie.name}
+        
+        .card-body
+          if errors && errors.length > 0
+            .alert.alert-danger
+              ul.mb-0
+                each error in errors
+                  li= error.msg
+
+          form(action=`/movies/${movie._id}?_method=PUT`, method='POST')
+            .mb-3
+              label.form-label(for='name') Movie Name *
+              input.form-control(
+                type='text', 
+                id='name', 
+                name='name', 
+                value=movie.name,
+                required,
+                maxlength='100'
+              )
+            
+            .mb-3
+              label.form-label(for='description') Description *
+              textarea.form-control(
+                id='description', 
+                name='description', 
+                rows='4',
+                required,
+                maxlength='1000',
+                placeholder='Enter a detailed description of the movie...'
+              )= movie.description
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label(for='year') Release Year *
+                  input.form-control(
+                    type='number', 
+                    id='year', 
+                    name='year', 
+                    value=movie.year,
+                    min='1900',
+                    max=new Date().getFullYear() + 5,
+                    required
+                  )
+              
+              .col-md-6
+                .mb-3
+                  label.form-label(for='rating') Rating (1-10) *
+                  input.form-control(
+                    type='number', 
+                    id='rating', 
+                    name='rating', 
+                    value=movie.rating,
+                    min='1',
+                    max='10',
+                    step='0.1',
+                    required
+                  )
+            
+            .mb-3
+              label.form-label Genres * (Select multiple)
+              .row
+                each genre in genres
+                  .col-md-4.col-sm-6
+                    .form-check
+                      input.form-check-input(
+                        type='checkbox', 
+                        id=`genre-${genre}`,
+                        name='genres',
+                        value=genre,
+                        checked=movie.genres.includes(genre)
+                      )
+                      label.form-check-label(for=`genre-${genre}`)= genre
+            
+            .d-flex.gap-2
+              button.btn.btn-primary(type='submit')
+                i.fas.fa-save.me-2
+                | Update Movie
+              a.btn.btn-secondary(href=`/movies/${movie._id}`)
+                i.fas.fa-arrow-left.me-2
+                | Cancel

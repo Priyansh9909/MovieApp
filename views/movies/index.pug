@@ -1,0 +1,153 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-film.me-2
+      | #{title}
+    if user
+      a.btn.btn-primary(href='/movies/add')
+        i.fas.fa-plus.me-2
+        | Add New Movie
+
+  // Filter and Sort Controls
+  .row.mb-4
+    .col-md-8
+      .card
+        .card-body.py-3
+          .row.align-items-center
+            .col-md-6
+              label.form-label.mb-2.fw-bold
+                i.fas.fa-filter.me-2
+                | Filter by Genre:
+              select.form-select#genreFilter(onchange='filterMovies()')
+                option(value='all', selected=currentGenre === 'all') All Genres
+                each genre in availableGenres
+                  option(value=genre, selected=currentGenre === genre) #{genre} (#{genreCounts[genre]})
+            
+            .col-md-6
+              label.form-label.mb-2.fw-bold
+                i.fas.fa-sort.me-2
+                | Sort by:
+              select.form-select#sortFilter(onchange='filterMovies()')
+                option(value='newest', selected=currentSort === 'newest') Newest First
+                option(value='name', selected=currentSort === 'name') Name (A-Z)
+                option(value='year-desc', selected=currentSort === 'year-desc') Year (Latest)
+                option(value='year-asc', selected=currentSort === 'year-asc') Year (Oldest)
+                option(value='rating-desc', selected=currentSort === 'rating-desc') Rating (High to Low)
+                option(value='rating-asc', selected=currentSort === 'rating-asc') Rating (Low to High)
+    
+    .col-md-4
+      .card.bg-light
+        .card-body.py-3.text-center
+          h6.mb-1
+            i.fas.fa-chart-bar.me-2
+            | Collection Stats
+          p.mb-0
+            strong #{movies.length}
+            |  movies found
+
+  // Genre Quick Filters
+  .mb-4
+    .d-flex.flex-wrap.gap-2
+      a.btn.btn-outline-primary.btn-sm(
+        href='/movies',
+        class=currentGenre === 'all' ? 'active' : ''
+      )
+        i.fas.fa-th.me-1
+        | All (#{movies.length})
+      
+      each genre in availableGenres.slice(0, 8)
+        a.btn.btn-outline-secondary.btn-sm(
+          href=`/movies?genre=${genre}`,
+          class=currentGenre === genre ? 'active' : ''
+        )
+          = genre
+          span.badge.bg-secondary.ms-1= genreCounts[genre]
+
+  // Movies Grid
+  if movies && movies.length > 0
+    .row#moviesGrid
+      each movie in movies
+        .col-md-6.col-lg-4.mb-4.movie-item(data-genre=movie.genres.join(','))
+          .card.h-100.movie-card
+            .card-body
+              .d-flex.justify-content-between.align-items-start.mb-2
+                h5.card-title.mb-0= movie.name
+                .dropdown
+                  button.btn.btn-sm.btn-outline-secondary.dropdown-toggle(
+                    type='button',
+                    data-bs-toggle='dropdown'
+                  )
+                    i.fas.fa-ellipsis-v
+                  ul.dropdown-menu
+                    li
+                      a.dropdown-item(href=`/movies/${movie._id}`)
+                        i.fas.fa-eye.me-2
+                        | View Details
+                    if user && user._id.toString() === movie.user._id.toString()
+                      li
+                        hr.dropdown-divider
+                      li
+                        a.dropdown-item(href=`/movies/${movie._id}/edit`)
+                          i.fas.fa-edit.me-2
+                          | Edit Movie
+                      li
+                        a.dropdown-item.text-danger(href='#', onclick=`deleteMovie('${movie._id}')`)
+                          i.fas.fa-trash.me-2
+                          | Delete Movie
+              
+              .text-muted.small.mb-2
+                i.fas.fa-calendar.me-1
+                = movie.year
+                | &nbsp;&nbsp;
+                i.fas.fa-star.me-1.text-warning
+                = movie.rating
+                | /10
+              
+              p.card-text.mb-3= movie.description.length > 120 ? movie.description.substring(0, 120) + '...' : movie.description
+              
+              .mb-3
+                each genre in movie.genres.slice(0, 3)
+                  span.badge.bg-secondary.me-1= genre
+                if movie.genres.length > 3
+                  span.text-muted.small +#{movie.genres.length - 3} more
+              
+              .d-flex.justify-content-between.align-items-center
+                .text-muted.small
+                  i.fas.fa-user.me-1
+                  | #{movie.user.username}
+                
+                a.btn.btn-outline-primary.btn-sm(href=`/movies/${movie._id}`)
+                  i.fas.fa-arrow-right.me-1
+                  | Details
+  else
+    .text-center.py-5
+      i.fas.fa-film.fa-3x.text-muted.mb-3
+      if currentGenre !== 'all'
+        h4.text-muted No #{currentGenre} movies found
+        p.text-muted Try selecting a different genre or add the first #{currentGenre} movie!
+      else
+        h4.text-muted No movies found
+        p.text-muted Be the first to add a movie to the collection!
+      if user
+        a.btn.btn-primary(href='/movies/add')
+          i.fas.fa-plus.me-2
+          | Add #{currentGenre !== 'all' ? currentGenre + ' ' : ''}Movie
+
+block scripts
+  script.
+    function filterMovies() {
+      const genre = document.getElementById('genreFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+      
+      let url = '/movies?';
+      if (genre !== 'all') {
+        url += `genre=${genre}&`;
+      }
+      if (sort !== 'newest') {
+        url += `sort=${sort}`;
+      }
+      
+      window.location.href = url;
+    }

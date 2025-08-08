@@ -1,0 +1,138 @@
+extends layout
+
+block content
+  .hero-section.text-center.py-6.mb-5
+    .container
+      h1.display-4.mb-4.text-shadow
+        i.fas.fa-film.me-3
+        | Welcome to Movie Management
+      p.lead.mb-4.text-shadow Discover, add, and manage your favorite movies in one place. Join our community of film enthusiasts and build your personal cinema collection.
+      
+      if !user
+        .row.justify-content-center
+          .col-md-8
+            .d-flex.flex-wrap.gap-3.justify-content-center
+              a.btn.btn-primary.btn-lg.px-4(href='/auth/register')
+                i.fas.fa-user-plus.me-2
+                | Get Started
+              a.btn.btn-outline-light.btn-lg.px-4(href='/movies')
+                i.fas.fa-search.me-2
+                | Browse Movies
+      else
+        .row.justify-content-center
+          .col-md-8
+            .d-flex.flex-wrap.gap-3.justify-content-center
+              a.btn.btn-primary.btn-lg.px-4(href='/movies/add')
+                i.fas.fa-plus-circle.me-2
+                | Add New Movie
+              a.btn.btn-outline-light.btn-lg.px-4(href='/movies')
+                i.fas.fa-film.me-2
+                | View Collection
+
+  .container
+    // Welcome message for logged-in users
+    if user
+      .row.mb-5
+        .col-12
+          .card.glass-effect.border-0.text-center.py-4
+            .card-body
+              h3.gradient-text.mb-3
+                i.fas.fa-star.me-2
+                | Welcome back, #{user.username}!
+              p.lead.mb-0 Ready to discover your next favorite movie or share a recommendation?
+
+    // Feature cards
+    .row.mb-5
+      .col-md-4.mb-4
+        .card.feature-card.h-100.text-center
+          .card-body.py-5
+            i.fas.fa-plus-circle.fa-4x.text-primary.mb-4
+            h5.card-title.gradient-text Add Movies
+            p.card-text.text-muted Easily add your favorite movies with detailed information including genres, ratings, and personal reviews. Build your digital movie library.
+            if user
+              a.btn.btn-outline-primary.mt-3(href='/movies/add') Start Adding
+      
+      .col-md-4.mb-4
+        .card.feature-card.h-100.text-center
+          .card-body.py-5
+            i.fas.fa-search.fa-4x.text-success.mb-4
+            h5.card-title.gradient-text Discover
+            p.card-text.text-muted Browse through our growing collection of movies, filter by genres, and discover hidden gems recommended by fellow movie enthusiasts.
+            a.btn.btn-outline-success.mt-3(href='/movies') Explore Now
+      
+      .col-md-4.mb-4
+        .card.feature-card.h-100.text-center
+          .card-body.py-5
+            i.fas.fa-users.fa-4x.text-info.mb-4
+            h5.card-title.gradient-text Community
+            p.card-text.text-muted Connect with other movie lovers, share your thoughts, and get personalized recommendations based on your taste.
+            if !user
+              a.btn.btn-outline-info.mt-3(href='/auth/register') Join Community
+
+    // Statistics or featured content
+    .row.mb-5
+      .col-md-6.mb-4
+        .card.border-0.shadow-lg
+          .card-header.text-center
+            h5.mb-0
+              i.fas.fa-chart-line.me-2
+              | Platform Stats
+          .card-body
+            .row.text-center
+              .col-6
+                .border-end
+                  h3.text-primary.gradient-text 18+
+                  p.text-muted.mb-0 Movies
+              .col-6
+                h3.text-success.gradient-text 4
+                p.text-muted.mb-0 Active Users
+      
+      .col-md-6.mb-4
+        .card.border-0.shadow-lg
+          .card-header.text-center
+            h5.mb-0
+              i.fas.fa-trophy.me-2
+              | Top Rated
+          .card-body
+            .d-flex.align-items-center.mb-3
+              .flex-grow-1
+                h6.mb-1 The Shawshank Redemption
+                small.text-muted 1994 • Drama
+              .ms-3
+                span.badge.bg-warning.text-dark
+                  i.fas.fa-star.me-1
+                  | 9.3
+            .d-flex.align-items-center.mb-3
+              .flex-grow-1
+                h6.mb-1 The Godfather
+                small.text-muted 1972 • Crime, Drama
+              .ms-3
+                span.badge.bg-warning.text-dark
+                  i.fas.fa-star.me-1
+                  | 9.2
+            .d-flex.align-items-center
+              .flex-grow-1
+                h6.mb-1 The Dark Knight
+                small.text-muted 2008 • Action, Crime
+              .ms-3
+                span.badge.bg-warning.text-dark
+                  i.fas.fa-star.me-1
+                  | 9.0
+
+    // Call to action
+    if !user
+      .row
+        .col-12
+          .card.bg-primary.text-white.border-0
+            .card-body.text-center.py-5
+              h3.mb-3
+                i.fas.fa-rocket.me-2
+                | Ready to Start Your Movie Journey?
+              p.lead.mb-4 Join thousands of movie enthusiasts who trust our platform to organize and discover amazing films.
+              .d-flex.flex-wrap.gap-3.justify-content-center
+                a.btn.btn-light.btn-lg(href='/auth/register')
+                  i.fas.fa-user-plus.me-2
+                  | Sign Up Free
+                a.btn.btn-outline-light.btn-lg(href='/movies')
+                  i.fas.fa-eye.me-2
+                  | Preview Collection
